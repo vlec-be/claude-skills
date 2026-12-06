@@ -14,7 +14,7 @@ Install the latest version of PowerShell with WinGet.
 winget install --id Microsoft.PowerShell
 ```
 
-### psmux
+### PowerShell Multiplexer (psmux)
 
 As the description of the official GitHub says, it's the real **tmux** for Windows. It's not a port, not a wrapper, not a workaround, but a native Windows terminal multiplexer built from the ground up in Rust.
 
@@ -31,6 +31,10 @@ tmux -V
 ```
 
 If you can't use WinGet, there are alternative package managers: Chocolatey, Cargo,...
+
+### Python
+
+Some skills may include Python scripts, so you'll have to install the binaries. 
 
 ## Installation 
 
