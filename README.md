@@ -1,5 +1,6 @@
 # claude-skills
-Skills to use with your Claude installation
+
+Skills to use with your Claude installation. 
 
 ## Installation 
 
