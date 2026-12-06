@@ -17,3 +17,7 @@ ln -s ~/dev/claude-skills/a-skill ~/.claude/skills/a-skill
 ```
 
 **Path order**: the first parameter of the `ln` command is the existing target then the link name.
+
+## Skills 
+
+...
