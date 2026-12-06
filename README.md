@@ -14,3 +14,5 @@ You can still clone the repository elsewhere and create symbolic links for the s
 ```bash
 ln -s ~/dev/claude-skills/a-skill ~/.claude/skills/a-skill
 ```
+
+**Path order**: the first parameter of the `ln` command is the existing target then the link name.
