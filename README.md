@@ -52,6 +52,22 @@ ln -s ~/dev/claude-skills/a-skill ~/.claude/skills/a-skill
 
 **Path order**: the first parameter of the `ln` command is the existing target then the link name.
 
+As an alternative you can also copy the skills manually:
+
+```bash
+# Linux / macOS / Git Bash
+mkdir -p ~/.claude/skills
+cp -r new-pane new-teammate rename-pane resize-panes kill-pane ~/.claude/skills/
+```
+
+```powershell
+# Windows PowerShell
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse new-pane, new-teammate, rename-pane, resize-panes, kill-pane "$HOME\.claude\skills\"
+```
+
+Or copy them into a project's `.claude/skills/` to share them with that project only. Restart Claude Code to load them.
+
 ## Skills 
 
 | Skill | Command | What it does |
