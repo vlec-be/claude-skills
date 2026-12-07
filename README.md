@@ -1,6 +1,6 @@
 # claude-skills
-
-Skills to use with your Claude installation. 
+ 
+Skills to use with your Claude installation. Those skills have been co-authored by Claude Cowork. 
 
 ## Pre-Requisites
 
@@ -54,4 +54,11 @@ ln -s ~/dev/claude-skills/a-skill ~/.claude/skills/a-skill
 
 ## Skills 
 
-...
+| Skill | Command | What it does |
+|---|---|---|
+| [new-pane](#new-pane) | `/new-pane [name] [h\|v\|window] [--no-resize] [first prompt...]` | Opens a new, independent Claude Code session in a new pane or window |
+| [new-teammate](#new-teammate) | `/new-teammate` | Spawns a teammate agent (analyzer, tester, reviewer, developer, documenter) that this session drives as lead |
+| [rename-pane](#rename-pane) | `/rename-pane [sync] [new name...]` | Renames this session's pane, and optionally the Claude Code session |
+| [resize-panes](#resize-panes) | `/resize-panes [h\|v\|t\|fit] [all]` | Gives all panes of the window the same size |
+| [kill-pane](#kill-pane) | `/kill-pane` | Closes the pane this session runs in |
+
