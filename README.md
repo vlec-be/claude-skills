@@ -1,6 +1,6 @@
 # claude-skills
  
-Skills to use with your Claude installation. Those skills have been co-authored by Claude Cowork. 
+Skills to use with your Claude installation. Those skills have been co-authored by Claude Cowork. The following README file also contains some parts written by AI. 
 
 ## Pre-Requisites
 
@@ -78,3 +78,7 @@ Or copy them into a project's `.claude/skills/` to share them with that project 
 | [resize-panes](#resize-panes) | `/resize-panes [h\|v\|t\|fit] [all]` | Gives all panes of the window the same size |
 | [kill-pane](#kill-pane) | `/kill-pane` | Closes the pane this session runs in |
 
+## Tips
+
+- Make the pane border titles permanent with `set -g pane-border-status top` and `set -g pane-border-format " #{pane_index}: #{pane_title} "` in `~/.tmux.conf` (Linux/macOS) or `~/.psmux.conf` (Windows).
+- Multiplexer prefix is `Ctrl-b`: arrow keys move between panes, `z` zooms, `d` detaches, `x` kills a pane, `w` lists windows.
