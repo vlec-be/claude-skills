@@ -66,7 +66,7 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse new-pane, new-teammate, rename-pane, resize-panes, kill-pane "$HOME\.claude\skills\"
 ```
 
-Or copy them into a project's `.claude/skills/` to share them with that project only. Restart Claude Code to load them.
+Or copy them into a project's `.claude/skills/` to share them with that project only. Restart Claude Code to load them, or use `/reload-skills` command.
 
 ## Skills 
 
