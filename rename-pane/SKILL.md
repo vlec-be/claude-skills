@@ -1,8 +1,8 @@
 ---
 name: rename-pane
-description: Rename the tmux (Linux/macOS) or psmux (Windows) pane this Claude Code session runs in. Refused in the main "Chef" session (Chef, Chef-2, ...), allowed in sub-panes (new-pane sessions, teammates). With --sync it also renames this Claude Code session (/rename) to the same name. Does nothing outside tmux/psmux. Use when the user asks to rename/retitle this pane or session, or "rename-pane".
+description: Rename the tmux (Linux/macOS) or psmux (Windows) pane this Claude Code session runs in. Refused in the main "Chef" session (Chef, Chef-2, ...), allowed in sub-panes (new-pane sessions, teammates). With --sync it also renames this Claude Code session (/rename) to the same name. Does nothing outside tmux/psmux; when the session runs outside its pane while psmux/tmux runs, it offers to respawn the conversation into the pane. Use when the user asks to rename/retitle this pane or session, or "rename-pane".
 argument-hint: "[--sync] [new name...]"
-allowed-tools: Bash(bash *rename-pane.sh:*), Bash(pwsh *rename-pane.ps1:*), Bash(powershell *rename-pane.ps1:*), Bash(echo:*)
+allowed-tools: Bash(bash *rename-pane.sh:*), Bash(pwsh *rename-pane.ps1:*), Bash(powershell *rename-pane.ps1:*), Bash(echo:*), Bash(tmux list-sessions:*), Bash(tmux list-panes:*), Bash(tmux display-message:*)
 ---
 
 # rename-pane
@@ -31,9 +31,28 @@ Both tmux and psmux set `TMUX` and `TMUX_PANE` in every pane.
 - Bash / Git Bash: `echo "$TMUX_PANE"`
 - PowerShell: `$env:TMUX_PANE`
 
-If it is empty, **do nothing**: no scripts, no tmux commands, no install suggestions. Reply `Not running inside tmux/psmux: nothing to rename.` and stop.
+If it is empty, check step 1b first. When 1b does not apply, **do nothing**: no scripts, no other tmux commands, no install suggestions. Reply `Not running inside tmux/psmux: nothing to rename.` and stop.
 
 The scripts check this again and exit with code `3`.
+
+## 1b. Session running outside its pane (respawn fix)
+
+`TMUX_PANE` can be empty while a multiplexer runs: this Claude process was started outside any pane, typically a copy launched with `--resume ... --fork-session` by another program. It inherits `PSMUX_SESSION` but not `TMUX` / `TMUX_PANE`. A running process can't be moved into a pane, and `/exit` may not stop it, so the fix is to start a copy of this conversation in the pane.
+
+Use this fix only when all of these hold: `TMUX_PANE` is empty, `tmux list-sessions` answers (or `PSMUX_SESSION` is set), and `CLAUDE_CODE_SESSION_ID` is set. Otherwise keep the reply of step 1.
+
+1. **Pick the target pane.** List them: `tmux list-panes -a -F '#{session_name} #{pane_id} #{pane_title} role=#{@claude-role}'`.
+   - The pane the user names. Otherwise ask which one, listing the sub-panes (not the Chef pane, whose `role` is `chef`).
+   - On psmux, pane ids repeat per session (`%1` exists in every session) and `-t %1` goes to the session in `PSMUX_TARGET_SESSION` / `PSMUX_SESSION`. Check the target first: `tmux display-message -p -t <pane> '#{session_name} #{pane_id} #{pane_title}'`.
+2. **Ask before running** (AskUserQuestion, header `Respawn`): the command stops the Claude session now running in that pane. Its conversation stays on disk and `claude --resume` reopens it. Options: `Respawn <session> <pane> (<title>)` and `Cancel`. On `Cancel`, reply in one line that nothing changed.
+3. **Run** (Bash; in PowerShell use `$env:CLAUDE_CODE_SESSION_ID`):
+
+   ```bash
+   tmux respawn-pane -k -t <pane> "claude --resume $CLAUDE_CODE_SESSION_ID --fork-session --teammate-mode tmux"
+   ```
+
+   `--fork-session` gives the copy its own session id, so the two processes never write to the same conversation file. Add `--permission-mode <mode>` when this session does not run in the default mode (for example `--permission-mode auto`).
+4. **Report and stop**: the conversation now continues in `<pane>`; the user closes the old window and runs `/rename-pane` again from that pane. Don't rename anything from the current session.
 
 ## 2. Run the script for this OS
 
@@ -62,7 +81,7 @@ The script prints one status line:
 | Exit code | Meaning | What to do |
 |---|---|---|
 | `0` (`OK: ...`) | Pane renamed. With `--sync`, the session rename is scheduled. | Report it (step 4). |
-| `3` (`NOT_IN_TMUX`) | Not inside tmux/psmux | Reply `Not running inside tmux/psmux: nothing to rename.` |
+| `3` (`NOT_IN_TMUX`) | Not inside tmux/psmux | Apply step 1b when it fits; otherwise reply `Not running inside tmux/psmux: nothing to rename.` |
 | `5` (`CHEF_REFUSED`) | This is the main Chef session | Say that the main session can't be renamed here, only sub-panes, and that `/rename-chef-pane <name>` renames the Chef. Don't retry. Don't rename it any other way (no `select-pane -T`, no `/rename`). |
 | `2` (`MISSING_MULTIPLEXER`) | `TMUX` is set, but neither tmux nor psmux is on PATH | Show the line. |
 | `1` (`ERROR: ...`) | Invalid name or tmux error | Show the error. For an invalid name, suggest a valid one. |
