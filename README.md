@@ -68,6 +68,24 @@ Copy-Item -Recurse new-pane, new-teammate, rename-pane, rename-chef-pane, resize
 
 Or copy them into a project's `.claude/skills/` to share them with that project only. Restart Claude Code to load them, or use `/reload-skills` command.
 
+## Optional configuration
+
+By default the tool reads ` ~/.tmux.conf`, but on Windows you can also create the file `%USERPROFILE%\.psmux.conf`. It should contain options or commands to set some parameters' values.
+
+Example:
+
+```shell
+set -g mouse on                  # click between panes, scroll with the mouse wheel
+set -g history-limit 50000       # longer scrollback
+
+set -g allow-set-title on                  # programs can overwrite the title.
+set -g pane-border-status top              # title bar at the top of each pane.
+set -g pane-border-format " #{pane_index}: #{pane_title} "
+
+set -g automatic-rename off      # disable automatic rename.
+set -g allow-rename on           # allow renaming the window.
+```
+
 ## Skills 
 
 | Skill | Command | What it does |
@@ -83,3 +101,4 @@ Or copy them into a project's `.claude/skills/` to share them with that project 
 
 - Make the pane border titles permanent with `set -g pane-border-status top` and `set -g pane-border-format " #{pane_index}: #{pane_title} "` in `~/.tmux.conf` (Linux/macOS) or `~/.psmux.conf` (Windows).
 - Multiplexer prefix is `Ctrl-b`: arrow keys move between panes, `z` zooms, `d` detaches, `x` kills a pane, `w` lists windows.
+- 
