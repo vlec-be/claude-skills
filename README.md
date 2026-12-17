@@ -88,6 +88,10 @@ set -g automatic-rename off      # disable automatic rename.
 set -g allow-rename on           # allow renaming the window.
 ```
 
+See more:
+
+- Windows: [psmux/psmux](https://github.com/psmux/psmux)
+
 ## Skills 
 
 | Skill | Command | What it does |
@@ -103,4 +107,3 @@ set -g allow-rename on           # allow renaming the window.
 
 - Make the pane border titles permanent with `set -g pane-border-status top` and `set -g pane-border-format " #{pane_index}: #{pane_title} "` in `~/.tmux.conf` (Linux/macOS) or `~/.psmux.conf` (Windows).
 - Multiplexer prefix is `Ctrl-b`: arrow keys move between panes, `z` zooms, `d` detaches, `x` kills a pane, `w` lists windows.
-- 
