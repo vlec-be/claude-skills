@@ -90,6 +90,7 @@ set -g allow-rename on           # allow renaming the window.
 
 See more:
 
+- Linux: [tmux Config](https://tmux.app/config/)
 - Windows: [psmux/psmux](https://github.com/psmux/psmux)
 
 ## Skills 
