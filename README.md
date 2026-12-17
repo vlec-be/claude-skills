@@ -1,6 +1,6 @@
 # claude-skills
  
-Skills to use with your Claude installation. These skills have been authored by Claude Cowork and Claude Code, and are still the result of experimentation. They can easily be modified and adapted to suit your daily work. The following README file also contains some parts written by AI. 
+Skills to use with your Claude installation. These skills have been authored by Claude Cowork and Claude Code, and are still the result of experimentation. They can easily be modified and adapted to suit your daily work. Note: the following README file may also contain some parts written by AI. 
 
 ## Pre-Requisites
 
