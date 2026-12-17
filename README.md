@@ -72,7 +72,7 @@ Or copy them into a project's `.claude/skills/` to share them with that project 
 
 By default _tmux_ reads ` ~/.tmux.conf`.
 
-On Windows you can also create the file `%USERPROFILE%\.psmux.conf`. The configuration file should contain options or commands to set some parameters' values.
+On Windows, as an alternative you can name the file `.psmux.conf` and put it in **%USERPROFILE%** as it'll read it with that name as a fallback. The configuration file should contain options or commands to set some parameters' values.
 
 Example:
 
