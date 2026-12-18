@@ -2,6 +2,9 @@
 # Opens a new Claude Code session in a new tmux pane (or window), in a given directory.
 # Linux (Ubuntu/Debian, other distros, WSL) and macOS. Used by the "new-pane" Claude Code skill.
 #
+# --subset <name> opens the pane in the window <name> of this tmux session (created when missing),
+# then tiles that window's panes. --layout is ignored with --subset.
+#
 # Exit codes: 0 OK | 1 error | 2 tmux missing | 3 not running inside tmux
 #
 # Example:
@@ -15,12 +18,13 @@ TITLE=""
 LAYOUT="h"
 PROMPT=""
 PROMPT_FILE=""
+SUBSET=""
 FOCUS=0
 DETACHED=0
 SIDE_SESSION="claude-side"
 
 usage() {
-    echo "Usage: $0 [--dir DIR] [--name NAME] [--title TITLE] [--layout h|v|window] [--prompt TEXT | --prompt-file FILE] [--focus] [--detached]"
+    echo "Usage: $0 [--dir DIR] [--name NAME] [--title TITLE] [--layout h|v|window] [--prompt TEXT | --prompt-file FILE] [--subset NAME] [--focus] [--detached]"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -31,6 +35,7 @@ while [[ $# -gt 0 ]]; do
         --layout)      LAYOUT="${2:?}"; shift 2 ;;
         --prompt)      PROMPT="${2-}"; shift 2 ;;
         --prompt-file) PROMPT_FILE="${2:?}"; shift 2 ;;
+        --subset)      SUBSET="${2:?}"; shift 2 ;;
         --focus)       FOCUS=1; shift ;;
         --detached)    DETACHED=1; shift ;;
         -h|--help)     usage; exit 0 ;;
@@ -62,6 +67,14 @@ fi
 DIR="$(cd -- "$DIR" && pwd)"
 if [[ -n "$NAME" && ! "$NAME" =~ ^[A-Za-z0-9_-]+$ ]]; then
     echo "ERROR: name '$NAME' may only contain letters, digits, '-' and '_'."
+    exit 1
+fi
+if [[ -n "$SUBSET" && ! "$SUBSET" =~ ^[A-Za-z0-9_-]+$ ]]; then
+    echo "ERROR: subset '$SUBSET' may only contain letters, digits, '-' and '_'."
+    exit 1
+fi
+if [[ -n "$SUBSET" && "$DETACHED" -eq 1 ]]; then
+    echo "ERROR: --subset and --detached cannot be combined."
     exit 1
 fi
 if [[ -n "$PROMPT_FILE" ]]; then
@@ -132,14 +145,26 @@ if [[ "$DETACHED" -eq 1 ]]; then
     exit 0
 fi
 
+# --subset: a named window of this session; split it when it exists, else create it.
 ARGS=()
-case "$LAYOUT" in
-    window) ARGS=(new-window); [[ -n "$NAME" ]] && ARGS+=(-n "$NAME") ;;
-    v)      ARGS=(split-window -v) ;;
-    *)      ARGS=(split-window -h) ;;
-esac
+SUBSET_EXISTS=0
+if [[ -n "$SUBSET" ]]; then
+    SESSION="$(tmux display-message -p -t "${TMUX_PANE:-}" '#{session_name}')"
+    if tmux list-windows -t "$SESSION" -F '#{window_name}' | grep -qxF -- "$SUBSET"; then
+        SUBSET_EXISTS=1
+        ARGS=(split-window -t "$SESSION:$SUBSET")
+    else
+        ARGS=(new-window -t "$SESSION:" -n "$SUBSET")
+    fi
+else
+    case "$LAYOUT" in
+        window) ARGS=(new-window); [[ -n "$NAME" ]] && ARGS+=(-n "$NAME") ;;
+        v)      ARGS=(split-window -v) ;;
+        *)      ARGS=(split-window -h) ;;
+    esac
+    [[ "$LAYOUT" != "window" && -n "${TMUX_PANE:-}" ]] && ARGS+=(-t "$TMUX_PANE")  # split *this* session's pane
+fi
 [[ "$FOCUS" -eq 0 ]] && ARGS+=(-d)                                          # keep focus on the main session
-[[ "$LAYOUT" != "window" && -n "${TMUX_PANE:-}" ]] && ARGS+=(-t "$TMUX_PANE")  # split *this* session's pane
 ARGS+=(-c "$DIR" "$PANE_CMD")
 
 if ! tmux "${ARGS[@]}"; then
@@ -147,5 +172,9 @@ if ! tmux "${ARGS[@]}"; then
     exit 1
 fi
 
-if [[ "$LAYOUT" == "window" ]]; then WHERE="new window"; else WHERE="new pane ($LAYOUT split)"; fi
+[[ "$SUBSET_EXISTS" -eq 1 ]] && tmux select-layout -t "$SESSION:$SUBSET" tiled 2>/dev/null || true
+
+if [[ -n "$SUBSET" ]]; then
+    if [[ "$SUBSET_EXISTS" -eq 1 ]]; then WHERE="new pane in subset '$SUBSET' (tiled)"; else WHERE="new subset (window) '$SUBSET'"; fi
+elif [[ "$LAYOUT" == "window" ]]; then WHERE="new window"; else WHERE="new pane ($LAYOUT split)"; fi
 echo "OK: opened a $WHERE${NAME:+ named '$NAME'} titled '$TITLE', running Claude Code in $DIR"

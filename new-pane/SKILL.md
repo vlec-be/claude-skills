@@ -1,7 +1,7 @@
 ---
 name: new-pane
 description: Open a new, independent Claude Code session in a new tmux pane (or window), in the same directory as the current session. Works on Linux/macOS (tmux) and Windows (psmux), and offers to install the multiplexer if it is missing. Use when the user asks to open a new pane, start another/side Claude session, spin up a parallel session, or "new-pane", optionally with a name and a first prompt.
-argument-hint: "[name] [h|v|window] [--resize=fit|side|stack|grid] [--no-resize] [first prompt...]"
+argument-hint: "[name] [h|v|window] [--subset=<name>] [--resize=fit|side|stack|grid] [--no-resize] [first prompt...]"
 ---
 
 # new-pane
@@ -19,6 +19,7 @@ The new session is a full, independent Claude Code session (not a teammate):
 - **name** (optional): a short label such as `PROJ-123` or `review`. Letters, digits, `-` and `_` only. Used as the session name (`claude --name`) and the window name.
 - **title** (optional): text shown in the pane's top border. Default: the name, otherwise `Claude - <folder>`. Pass `--title` / `-Title` only when the user asks for a title different from the name.
 - **layout** (optional): `h` = side by side (default), `v` = stacked, `window` = new tmux window (tab) instead of a pane.
+- **subset** (optional): `--subset=<name>`. Letters, digits, `-` and `_` only (`[A-Za-z0-9_-]`), no spaces: otherwise reply `Subset name "<name>" may only contain letters, digits, '-' and '_'.` and stop (the script refuses it too, exit 1). Opens the pane in the tmux window `<name>` of this session (a "subset" of panes, one tab in the status bar), for example `Tickets` or `Reviews`. The first call creates the window; the next ones split it and tile its panes. Layout is ignored. Not with `--detached`.
 - **first prompt** (optional): text the new session starts with.
 - **focus** (optional): only if the user asks to switch to the new pane. Otherwise focus stays here.
 - **resize** (optional): `--resize=<mode>`, with `<mode>` one of the values of the Step 5 table (`fit`, `side`, `stack`, `grid` and their aliases, case-insensitive). Open the pane, then resize the panes with that mode without asking (Step 5). An unknown mode: warn in one line and ask as usual.
@@ -47,7 +48,7 @@ Use this session's **primary working directory** (the folder Claude Code was sta
 **Linux / macOS:**
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/new-pane.sh" --dir "<main session directory>" [--name "<name>"] [--title "<title>"] [--layout h|v|window] [--prompt "<first prompt>"] [--focus]
+bash "${CLAUDE_SKILL_DIR}/new-pane.sh" --dir "<main session directory>" [--name "<name>"] [--title "<title>"] [--layout h|v|window] [--subset "<subset>"] [--prompt "<first prompt>"] [--focus]
 ```
 
 **Windows:** PowerShell 7 is required. First check it with `pwsh -v`.
@@ -58,7 +59,7 @@ bash "${CLAUDE_SKILL_DIR}/new-pane.sh" --dir "<main session directory>" [--name 
 Then run, from Git Bash or PowerShell:
 
 ```bash
-pwsh -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/new-pane.ps1" -Dir "<C:\main\session\directory>" [-Name "<name>"] [-Title "<title>"] [-Layout h|v|window] [-Prompt "<first prompt>"] [-Focus]
+pwsh -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/new-pane.ps1" -Dir "<C:\main\session\directory>" [-Name "<name>"] [-Title "<title>"] [-Layout h|v|window] [-Subset "<subset>"] [-Prompt "<first prompt>"] [-Focus]
 ```
 
 For a long or multi-line first prompt, write it to a temporary file and pass `--prompt-file <path>` (Linux/macOS) or `-PromptFile <path>` (Windows) instead.
@@ -81,12 +82,13 @@ Reply in one or two lines: what was opened (pane or window, name, directory) and
 
 - Pane: `Ctrl-b` + arrow keys.
 - Window: `Ctrl-b w` or `Ctrl-b <number>`.
+- Subset: the window `<subset>` in the status bar, `Ctrl-b <number>`.
 
 If a name was given, mention it can be reached with `@<name>`.
 
 ## Step 5: Offer to resize the panes
 
-**When:** only after a pane was **split** into the current window (layout `h` or `v`, exit code `0`). Skip this step for `window` and `--detached` / `-Detached`, because those add no pane to this window. Skip it silently with **no-resize** (don't ask, don't resize, don't mention resizing), except for the one-line warning when `--resize=<mode>` was given too. With **`--resize=<mode>`** (and no `--no-resize`), skip the question: map the mode with the table of item 3, then do item 4. Also skip the question if the user already said how the panes should look (for example "open a pane and make them equal": then just do it).
+**When:** only after a pane was **split** into the current window (layout `h` or `v`, exit code `0`). Skip this step for `window`, `--subset` and `--detached` / `-Detached`, because those add no pane to this window (a subset is tiled by the script). Skip it silently with **no-resize** (don't ask, don't resize, don't mention resizing), except for the one-line warning when `--resize=<mode>` was given too. With **`--resize=<mode>`** (and no `--no-resize`), skip the question: map the mode with the table of item 3, then do item 4. Also skip the question if the user already said how the panes should look (for example "open a pane and make them equal": then just do it).
 
 1. **Count the panes in this window**, to describe the best fit:
    - Bash / Git Bash: `tmux list-panes -t "$TMUX_PANE" | wc -l`

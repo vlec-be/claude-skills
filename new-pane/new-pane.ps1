@@ -5,10 +5,16 @@
     Requires PowerShell 7 (pwsh) for the new pane; the script itself also runs under Windows
     PowerShell 5.1 so it can report a missing pwsh.
 
+    -Subset <name> opens the pane in the window <name> of this psmux session (created when missing),
+    then tiles that window's panes. Layout is ignored with -Subset.
+
     Exit codes: 0 OK | 1 error | 2 psmux/tmux missing | 3 not running inside psmux/tmux | 4 PowerShell 7 missing
 
 .EXAMPLE
     pwsh -File new-pane.ps1 -Dir C:\dev\my-project -Name PROJ-123 -Prompt "Read ticket PROJ-123 and propose a plan"
+
+.EXAMPLE
+    pwsh -File new-pane.ps1 -Dir C:\dev\my-project -Name PROJ-123 -Subset Tickets
 #>
 param(
     [string]$Dir = (Get-Location).Path,
@@ -18,6 +24,7 @@ param(
     [string]$Layout = 'h',
     [string]$Prompt,
     [string]$PromptFile,
+    [string]$Subset,
     [switch]$Focus,
     [switch]$Detached
 )
@@ -48,6 +55,14 @@ $Dir = (Resolve-Path -LiteralPath $Dir).Path
 
 if ($Name -and $Name -notmatch '^[A-Za-z0-9_-]+$') {
     Write-Output "ERROR: name '$Name' may only contain letters, digits, '-' and '_'."
+    exit 1
+}
+if ($Subset -and $Subset -notmatch '^[A-Za-z0-9_-]+$') {
+    Write-Output "ERROR: subset '$Subset' may only contain letters, digits, '-' and '_'."
+    exit 1
+}
+if ($Subset -and $Detached) {
+    Write-Output 'ERROR: -Subset and -Detached cannot be combined.'
     exit 1
 }
 if ($PromptFile) {
@@ -119,13 +134,21 @@ if ($Detached) {
 }
 
 # --- Open the pane / window -------------------------------------------------
-$tmuxArgs = switch ($Layout) {
-    'window' { @('new-window') + ($(if ($Name) { @('-n', $Name) } else { @() })) }
-    'v'      { @('split-window', '-v') }
-    default  { @('split-window', '-h') }
+# -Subset: a named window of this session; split it when it exists, else create it.
+$subsetExists = $false
+if ($Subset) {
+    $session = (& tmux display-message -p -t $env:TMUX_PANE '#{session_name}' 2>$null | Out-String).Trim()
+    $subsetExists = @(& tmux list-windows -t $session -F '#{window_name}' 2>$null) -contains $Subset
+    $tmuxArgs = if ($subsetExists) { @('split-window', '-t', "${session}:$Subset") } else { @('new-window', '-t', "${session}:", '-n', $Subset) }
+} else {
+    $tmuxArgs = switch ($Layout) {
+        'window' { @('new-window') + ($(if ($Name) { @('-n', $Name) } else { @() })) }
+        'v'      { @('split-window', '-v') }
+        default  { @('split-window', '-h') }
+    }
+    if ($Layout -ne 'window' -and $env:TMUX_PANE) { $tmuxArgs += @('-t', $env:TMUX_PANE) }  # split *this* session's pane
 }
 if (-not $Focus) { $tmuxArgs += '-d' }                                                 # keep focus on the main session
-if ($Layout -ne 'window' -and $env:TMUX_PANE) { $tmuxArgs += @('-t', $env:TMUX_PANE) }  # split *this* session's pane
 $tmuxArgs += @('-c', $Dir)
 $tmuxArgs += $paneCmd
 
@@ -135,5 +158,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-$where = if ($Layout -eq 'window') { 'new window' } else { "new pane ($Layout split)" }
+if ($subsetExists) { & tmux select-layout -t "${session}:$Subset" tiled 2>$null | Out-Null }
+
+$where = if ($Subset) { if ($subsetExists) { "new pane in subset '$Subset' (tiled)" } else { "new subset (window) '$Subset'" } } elseif ($Layout -eq 'window') { 'new window' } else { "new pane ($Layout split)" }
 Write-Output "OK: opened a $where$(if ($Name) { " named '$Name'" }) titled '$Title', running Claude Code in $Dir"

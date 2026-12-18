@@ -72,11 +72,11 @@ Or copy them into a project's `.claude/skills/` to share them with that project 
 
 | Skill | Command | What it does |
 |---|---|---|
-| [new-pane](#new-pane) | `/new-pane [name] [h\|v\|window] [--resize=fit\|side\|stack\|grid] [--no-resize] [first prompt...]` | Opens a new, independent Claude Code session in a new pane or window |
+| [new-pane](#new-pane) | `/new-pane [name] [h\|v\|window] [--subset=<name>] [--resize=fit\|side\|stack\|grid] [--no-resize] [first prompt...]` | Opens a new, independent Claude Code session in a new pane or window; `--subset=<name>` groups panes in a named window (created on first use, then tiled) |
 | [new-teammate](#new-teammate) | `/new-teammate` | Spawns a teammate agent (analyzer, tester, reviewer, developer, documenter) that this session drives as lead |
 | [rename-pane](#rename-pane) | `/rename-pane [--sync] [new name...]` | Renames this session's pane (not the main "Chef" one), and optionally the Claude Code session |
 | [rename-chef-pane](#rename-chef-pane) | `/rename-chef-pane [--sync-window] <new name>` | Renames the main "Chef" pane (the name always begins with `Chef`), and optionally its window |
-| [resize-panes](#resize-panes) | `/resize-panes [h\|v\|t\|fit] [all]` | Gives all panes of the window the same size |
+| [resize-panes](#resize-panes) | `/resize-panes [h\|v\|t\|fit] [all \| --subset=<name>]` | Gives all panes of the window the same size |
 | [kill-pane](#kill-pane) | `/kill-pane` | Closes the pane this session runs in |
 
 ## Tips
