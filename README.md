@@ -1,6 +1,6 @@
 # claude-skills
  
-Skills to use with your Claude installation. Those skills have been co-authored by Claude Cowork. The following README file also contains some parts written by AI. 
+Skills to use with your Claude installation. These skills have been authored by Claude Cowork and Claude Code, and are still the result of experimentation. They can easily be modified and adapted to suit your daily work. Note: the following README file may also contain some parts written by AI. 
 
 ## Pre-Requisites
 
@@ -67,6 +67,31 @@ Copy-Item -Recurse new-pane, new-teammate, rename-pane, rename-chef-pane, resize
 ```
 
 Or copy them into a project's `.claude/skills/` to share them with that project only. Restart Claude Code to load them, or use `/reload-skills` command.
+
+## Optional configuration
+
+By default _tmux_ reads ` ~/.tmux.conf`.
+
+On Windows, as an alternative you can name the file `.psmux.conf` and put it in **%USERPROFILE%** as it'll read it with that name (fallback behavior). The configuration file should contain options or commands to set some parameters' values.
+
+Example:
+
+```shell
+set -g mouse on                  # click between panes, scroll with the mouse wheel
+set -g history-limit 50000       # longer scrollback
+
+set -g allow-set-title on                  # programs can overwrite the title.
+set -g pane-border-status top              # title bar at the top of each pane.
+set -g pane-border-format " #{pane_index}: #{pane_title} "
+
+set -g automatic-rename off      # disable automatic rename.
+set -g allow-rename on           # allow renaming the window.
+```
+
+See more:
+
+- Linux: [tmux Config](https://tmux.app/config/)
+- Windows: [psmux/psmux](https://github.com/psmux/psmux)
 
 ## Skills 
 
